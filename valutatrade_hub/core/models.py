@@ -28,11 +28,11 @@ class User:
         }
 
     def change_password(self, new_password: str):
-        self._hashed_password = hashlib.sha256((new_password + self._salt).encode()).digest()
-        pass
+        self._salt = self.generate_salt()
+        self._hashed_password = self.generate_hashed_password(new_password, self.salt).encode()
 
     def verify_password(self, password: str) -> bool:
-        if hashlib.sha256((password + self.salt).encode()).digest() == self._hashed_password:
+        if hashlib.sha256((password + self.salt).encode()).hexdigest() == self._hashed_password.decode():
             return True
         return False
     
@@ -62,6 +62,14 @@ class User:
     def hashed_password(self) -> str:
         return self._hashed_password.decode()
 
+    @staticmethod
+    def generate_salt() -> str:
+        return hashlib.sha256(str(datetime.now()).encode()).hexdigest()
+    
+    @staticmethod
+    def generate_hashed_password(password: str, salt: str) -> str:
+        return hashlib.sha256((password + salt).encode()).hexdigest()
+
     @hashed_password.setter
     def hashed_password(self, hashed_password: str):
         if not hashed_password:
@@ -74,6 +82,11 @@ class User:
     def salt(self) -> str:
         return self._salt
 
+    @classmethod
+    def new_user(cls, user_id, username, password):
+        salt = cls.generate_salt()
+        hashed_password = cls.generate_hashed_password(password, salt)
+        return cls(user_id, username, hashed_password, salt, datetime.now())
 
 class Wallet:
     def __init__(self, currency_code: str, balance: float = 0.0) -> None:
@@ -121,8 +134,8 @@ class Portfolio:
             raise ValueError("Currency already exists")
         self._wallets[currency_code] = Wallet(currency_code)
 
-    def get_wallet(self, currency_code: str) -> Wallet:
-        return self._wallets[currency_code]
+    def get_wallet(self, currency_code: str) -> Wallet|None:
+        return self._wallets.get(currency_code)
 
     def get_total_value(self) -> float:
         total_value = 0.0
