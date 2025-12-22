@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 
 from ..core.models import User, Wallet, Portfolio
-from ..core.usecases import register, login, show_portfolio, buy, sell, get_rate
+from ..core.usecases import register, login, show_portfolio, buy, sell, get_rate, update_rates, show_rates
 from ..core.exceptions import CurrencyNotFoundError, InsufficientFundsError
 
 # def get_command():
@@ -79,7 +79,7 @@ def one_loop(user_list: list[User], portfolio_list: list[Portfolio], current_use
     user_input = input("> ")
     try:
         args = parser.parse_args(user_input.split())
-    except SystemExit as e:
+    except SystemExit:
         return user_list, portfolio_list, current_user
     command = args.command
     match command:
@@ -99,6 +99,10 @@ def one_loop(user_list: list[User], portfolio_list: list[Portfolio], current_use
             sell(args, current_user, portfolio_list)
         case "get-rate":
             get_rate(args)
+        case "update-rates":
+            update_rates(args)
+        case "show-rates":
+            show_rates(args)
         case _:
             print("Unknown command. Use help to see the list of commands.")
     save_all(user_list, portfolio_list)
@@ -120,6 +124,8 @@ def run():
     parser.add_argument('-a', '--amount', required=False)
     parser.add_argument('--fromс', required=False)
     parser.add_argument('--toс', required=False)
+    parser.add_argument('--source', required=False, help='Source for update-rates: coingecko or exchangerate')
+    parser.add_argument('--top', type=int, required=False, help='Show top N most expensive cryptocurrencies')
     user_list, portfolio_list = load_all()
     current_user = None
     while True:

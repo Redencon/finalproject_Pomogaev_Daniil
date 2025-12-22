@@ -5,7 +5,6 @@ Logging configuration for the valuta trade hub application.
 import logging
 import logging.handlers
 import json
-import os
 from datetime import datetime
 from pathlib import Path
 

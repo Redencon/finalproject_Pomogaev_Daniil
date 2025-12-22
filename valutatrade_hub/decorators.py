@@ -3,9 +3,8 @@ Decorators for the valuta trade hub application.
 """
 
 import functools
-import logging
 from datetime import datetime
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable
 
 from valutatrade_hub.logging_config import get_logger
 
