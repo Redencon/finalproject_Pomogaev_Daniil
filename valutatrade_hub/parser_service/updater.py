@@ -1,9 +1,10 @@
-from typing import List, Dict, Any
 from datetime import datetime
+from typing import Any, Dict, List
+
+from ..core.exceptions import ApiRequestError
+from ..logging_config import get_logger
 from .api_clients import BaseApiClient
 from .storage import RatesStorage
-from ..logging_config import get_logger
-from ..core.exceptions import ApiRequestError
 
 
 class RatesUpdater:
@@ -33,7 +34,9 @@ class RatesUpdater:
                 self.logger.error(f"API request failed for {client_name}: {e}")
                 failed_clients.append(client_name)
             except Exception as e:
-                self.logger.error(f"Unexpected error fetching rates from {client_name}: {e}")
+                self.logger.error(
+                    f"Unexpected error fetching rates from {client_name}: {e}"
+                )
                 failed_clients.append(client_name)
         
         if not successful_clients:
@@ -50,7 +53,9 @@ class RatesUpdater:
         })
         
         if failed_clients:
-            self.logger.warning(f"Failed to fetch from {len(failed_clients)} clients: {failed_clients}")
+            self.logger.warning(
+                f"Failed to fetch from {len(failed_clients)} clients: {failed_clients}"
+            )
         
         try:
             self.storage.save_rates(merged_rates)

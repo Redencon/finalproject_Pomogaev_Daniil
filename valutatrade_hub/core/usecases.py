@@ -1,15 +1,19 @@
 from typing import List, Optional, Tuple
 
-from .models import User, Portfolio, EXCHANGE_RATE
-from .exceptions import CurrencyNotFoundError, InsufficientFundsError
-from ..parser_service.updater import RatesUpdater
-from ..parser_service.storage import RatesStorage
+from ..logging_config import get_logger
 from ..parser_service.api_clients import CoinGeckoClient, ExchangeRateApiClient
 from ..parser_service.config import ParserConfig
-from ..logging_config import get_logger
+from ..parser_service.storage import RatesStorage
+from ..parser_service.updater import RatesUpdater
+from .exceptions import CurrencyNotFoundError, InsufficientFundsError
+from .models import EXCHANGE_RATE, Portfolio, User
 
 
-def register(args, user_list: List[User], portfolio_list: List[Portfolio]) -> Tuple[List[User], List[Portfolio]]:
+def register(
+        args,
+        user_list: List[User],
+        portfolio_list: List[Portfolio]
+    ) -> Tuple[List[User], List[Portfolio]]:
     """Register a new user and create an empty portfolio for them."""
     username = args.username
     password = args.password
@@ -25,7 +29,10 @@ def register(args, user_list: List[User], portfolio_list: List[Portfolio]) -> Tu
     user = User.new_user(user_id, username, password)
     user_list.append(user)
     portfolio_list.append(Portfolio(user_id, {}))
-    print(f"Пользователь '{user.username}' зарегистрирован (id={user.user_id}). Войдите: login --username {user.username} --password ****")
+    print(
+        f"Пользователь '{user.username}' зарегистрирован (id={user.user_id}). "+
+        f"Войдите: login --username {user.username} --password ****"
+    )
     return user_list, portfolio_list
 
 
@@ -46,11 +53,17 @@ def login(args, user_list: List[User]) -> User:
     return user
 
 
-def show_portfolio(args, current_user: Optional[User], portfolio_list: List[Portfolio]) -> None:
+def show_portfolio(
+        args, current_user: Optional[User], portfolio_list: List[Portfolio]
+    ) -> None:
     """Display the user's portfolio with currency balances and total value."""
     if current_user is None:
         raise ValueError("Сначала выполните login.")
-    portfolio = next((portfolio for portfolio in portfolio_list if portfolio.user == current_user.user_id), None)
+    portfolio = next((
+        portfolio 
+        for portfolio in portfolio_list
+        if portfolio.user == current_user.user_id
+    ), None)
     if portfolio is None:
         raise ValueError("Портфель не найден.")
     base = args.base or "USD"
@@ -73,7 +86,13 @@ def buy(args, current_user: Optional[User], portfolio_list: List[Portfolio]) -> 
     """Buy a specified amount of currency and add it to the user's portfolio."""
     if current_user is None:
         raise ValueError("Сначала выполните login.")
-    portfolio = next((portfolio for portfolio in portfolio_list if portfolio.user == current_user.user_id), None)
+    portfolio = next(
+        (
+            portfolio
+            for portfolio in portfolio_list
+            if portfolio.user == current_user.user_id
+        ), None
+    )
     if portfolio is None:
         raise ValueError("Портфель не найден.")
     currency = args.currency
@@ -93,7 +112,10 @@ def buy(args, current_user: Optional[User], portfolio_list: List[Portfolio]) -> 
     prev_balance = wallet.balance
     wallet.deposit(amount)
     cur_balance = wallet.balance
-    print(f"Покупка выполнена: {amount:,.2f} {currency} по курсу {EXCHANGE_RATE[currency]} USD/{currency}")
+    print(
+        f"Покупка выполнена: {amount:,.2f} {currency} по курсу "
+        +f"{EXCHANGE_RATE[currency]} USD/{currency}"
+    )
     print("Изменения в портфеле:")
     print(f"- {currency}: было {prev_balance:,.2f} → стало {cur_balance:,.2f}")
     print(f"Оценочная стоимость покупки: {EXCHANGE_RATE[currency] * amount:,.2f} USD")
@@ -103,7 +125,11 @@ def sell(args, current_user: Optional[User], portfolio_list: List[Portfolio]) ->
     """Sell a specified amount of currency from the user's portfolio."""
     if current_user is None:
         raise ValueError("Сначала выполните login.")
-    portfolio = next((portfolio for portfolio in portfolio_list if portfolio.user == current_user.user_id), None)
+    portfolio = next((
+        portfolio
+        for portfolio in portfolio_list
+        if portfolio.user == current_user.user_id
+    ), None)
     if portfolio is None:
         raise ValueError("Портфель не найден.")
     currency = args.currency
@@ -122,7 +148,10 @@ def sell(args, current_user: Optional[User], portfolio_list: List[Portfolio]) ->
     wallet.withdraw(amount)
     cur_balance = wallet.balance
     usd_wallet = portfolio.wallets.get("USD")
-    print(f"Продажа выполнена: {amount} {currency} по курсу {EXCHANGE_RATE[currency]} USD/{currency}")
+    print(
+        f"Продажа выполнена: {amount} {currency} по курсу "
+        +f"{EXCHANGE_RATE[currency]} USD/{currency}"
+    )
     print("Изменения в портфеле:")
     print(f"- {currency}: было {prev_balance:.2f} → стало {cur_balance:.2f}")
     if usd_wallet:
@@ -168,7 +197,9 @@ def update_rates(args) -> None:
             logger.info("Fetching from ExchangeRate-API...")
     
     if not api_clients:
-        logger.error(f"Unknown source '{source}'. Available sources: coingecko, exchangerate")
+        logger.error(
+            f"Unknown source '{source}'. Available sources: coingecko, exchangerate"
+        )
         return
     
     # Initialize updater
@@ -179,14 +210,19 @@ def update_rates(args) -> None:
         rates_data = updater.run_update()
         
         # Count rates
-        rates_count = len([k for k in rates_data.keys() if k not in ['source', 'last_refresh']])
+        rates_count = len(
+            [k for k in rates_data.keys() if k not in ['source', 'last_refresh']]
+        )
         
         print(f"OK ({rates_count} rates)")
         if source is None and len(api_clients) > 1:
             logger.info("Fetching from ExchangeRate-API... OK (3 rates)")
         
         print(f"INFO: Writing {rates_count} rates to data/rates.json...")
-        print(f"Update successful. Total rates updated: {rates_count}. Last refresh: {rates_data.get('last_refresh', 'Unknown')}")
+        print(
+            f"Update successful. Total rates updated: {rates_count}. "
+            +f"Last refresh: {rates_data.get('last_refresh', 'Unknown')}"
+        )
         
     except Exception as e:
         if source is None:
@@ -210,7 +246,10 @@ def show_rates(args) -> None:
         last_refresh = rates_data.get('last_refresh', '')
         
         if not rates:
-            print("Локальный кеш курсов пуст. Выполните 'update-rates', чтобы загрузить данные.")
+            print(
+                "Локальный кеш курсов пуст. "
+                +"Выполните 'update-rates', чтобы загрузить данные."
+            )
             return
         
         # Apply filters
@@ -237,11 +276,16 @@ def show_rates(args) -> None:
             crypto_pairs = {}
             for pair, rate_info in filtered_rates.items():
                 base, quote = pair.split('_')
-                if base in ParserConfig.CRYPTO_CURRENCIES and quote == ParserConfig.BASE_FIAT_CURRENCY:
+                if (
+                    base in ParserConfig.CRYPTO_CURRENCIES
+                    and quote == ParserConfig.BASE_FIAT_CURRENCY
+                ):
                     crypto_pairs[pair] = rate_info
             
             # Sort by rate (descending) and take top N
-            sorted_crypto = sorted(crypto_pairs.items(), key=lambda x: x[1]['rate'], reverse=True)
+            sorted_crypto = sorted(
+                crypto_pairs.items(), key=lambda x: x[1]['rate'], reverse=True
+            )
             filtered_rates = dict(sorted_crypto[:int(top)])
         
         # Apply base currency filter if specified

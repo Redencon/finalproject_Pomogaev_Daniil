@@ -2,9 +2,9 @@
 Logging configuration for the valuta trade hub application.
 """
 
+import json
 import logging
 import logging.handlers
-import json
 from datetime import datetime
 from pathlib import Path
 
@@ -21,8 +21,10 @@ class JSONFormatter(logging.Formatter):
         }
         
         # Add extra fields if they exist
-        for attr in ['action', 'username', 'user_id', 'currency_code', 'amount',
-                     'rate', 'base', 'result', 'error_type', 'error_message', 'context']:
+        for attr in [
+            'action', 'username', 'user_id', 'currency_code', 'amount',
+            'rate', 'base', 'result', 'error_type', 'error_message', 'context'
+        ]:
             if hasattr(record, attr):
                 log_entry[attr] = getattr(record, attr)
             

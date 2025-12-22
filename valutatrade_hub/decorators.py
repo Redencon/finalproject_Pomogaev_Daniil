@@ -114,7 +114,9 @@ def log_action(
                                 before_val = context_before[key]
                                 after_val = context_after[key]
                                 if before_val != after_val:
-                                    changes[key] = {'before': before_val, 'after': after_val}
+                                    changes[key] = {
+                                        'before': before_val, 'after': after_val
+                                    }
                         
                         if changes:
                             context_dict = log_data.setdefault('context', {})

@@ -1,5 +1,6 @@
 import abc
 
+
 class Currency(abc.ABC):
     # name: str
     # code: str
@@ -30,7 +31,10 @@ class CryptoCurrency(Currency):
         self.market_cap = market_cap
 
     def get_display_info(self) -> str:
-        return f"[CRYPTO] {self.code} — {self.name} (Algo: {self.algorithm}, MCAP: {self.market_cap:.2e})"
+        return (
+            f"[CRYPTO] {self.code} — {self.name} "+
+            f"(Algo: {self.algorithm}, MCAP: {self.market_cap:.2e})"
+        )
 
 currencies: dict[str, Currency] = {} 
 def get_currency(code: str) -> Currency:

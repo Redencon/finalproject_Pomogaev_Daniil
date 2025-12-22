@@ -2,9 +2,18 @@ import argparse
 import json
 from datetime import datetime
 
-from ..core.models import User, Wallet, Portfolio
-from ..core.usecases import register, login, show_portfolio, buy, sell, get_rate, update_rates, show_rates
 from ..core.exceptions import CurrencyNotFoundError, InsufficientFundsError
+from ..core.models import Portfolio, User, Wallet
+from ..core.usecases import (
+    buy,
+    get_rate,
+    login,
+    register,
+    sell,
+    show_portfolio,
+    show_rates,
+    update_rates,
+)
 
 # def get_command():
 #     a = input("Введите команду: ")
@@ -26,14 +35,18 @@ def load_all() -> tuple[list[User], list[Portfolio]]:
             for d in dict_list:
                 try:
                     # Check if required fields are present
-                    if not all(key in d for key in ['user_id', 'username', 'hashed_password', 'salt']):
+                    if not all(key in d for key in [
+                        'user_id', 'username', 'hashed_password', 'salt'
+                    ]):
                         continue
                     
                     # Convert registration_date from string to datetime if present
                     user_data = d.copy()
                     if 'registration_date' in user_data:
                         try:
-                            user_data['registration_date'] = datetime.fromisoformat(user_data['registration_date'])
+                            user_data['registration_date'] = datetime.fromisoformat(
+                                user_data['registration_date']
+                            )
                         except (ValueError, TypeError):
                             # If date is invalid, use current date
                             user_data['registration_date'] = datetime.now()
@@ -75,7 +88,11 @@ def load_all() -> tuple[list[User], list[Portfolio]]:
     
     return user_list, portfolio_list
 
-def one_loop(user_list: list[User], portfolio_list: list[Portfolio], current_user: User|None, parser: argparse.ArgumentParser):
+def one_loop(
+        user_list: list[User],
+        portfolio_list: list[Portfolio],
+        current_user: User|None, parser: argparse.ArgumentParser
+):
     user_input = input("> ")
     try:
         args = parser.parse_args(user_input.split())
@@ -124,8 +141,14 @@ def run():
     parser.add_argument('-a', '--amount', required=False)
     parser.add_argument('--fromс', required=False)
     parser.add_argument('--toс', required=False)
-    parser.add_argument('--source', required=False, help='Source for update-rates: coingecko or exchangerate')
-    parser.add_argument('--top', type=int, required=False, help='Show top N most expensive cryptocurrencies')
+    parser.add_argument(
+        '--source', required=False,
+        help='Source for update-rates: coingecko or exchangerate'
+    )
+    parser.add_argument(
+        '--top', type=int, required=False,
+        help='Show top N most expensive cryptocurrencies'
+    )
     user_list, portfolio_list = load_all()
     current_user = None
     while True:

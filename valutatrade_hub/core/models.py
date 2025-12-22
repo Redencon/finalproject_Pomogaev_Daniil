@@ -1,6 +1,5 @@
-from datetime import datetime
 import hashlib
-
+from datetime import datetime
 
 EXCHANGE_RATE = {
     'USD': 1.0,
@@ -11,7 +10,10 @@ EXCHANGE_RATE = {
 
 
 class User:
-    def __init__(self, user_id: int, username: str, hashed_password: str, salt: str, registration_date: datetime):
+    def __init__(
+        self, user_id: int, username: str,
+        hashed_password: str, salt: str, registration_date: datetime
+    ):
         self._user_id: int = user_id
         self._username: str = username
         self._hashed_password: bytes = hashed_password.encode()
@@ -29,10 +31,14 @@ class User:
 
     def change_password(self, new_password: str):
         self._salt = self.generate_salt()
-        self._hashed_password = self.generate_hashed_password(new_password, self.salt).encode()
+        self._hashed_password = self.generate_hashed_password(
+            new_password, self.salt
+        ).encode()
 
     def verify_password(self, password: str) -> bool:
-        if hashlib.sha256((password + self.salt).encode()).hexdigest() == self._hashed_password.decode():
+        if hashlib.sha256(
+            (password + self.salt).encode()
+        ).hexdigest() == self._hashed_password.decode():
             return True
         return False
     
@@ -157,5 +163,8 @@ class Portfolio:
     def get_portfolio_info(self):
         return {
             'user_id': self.user,
-            'wallets': {code: {'balance': self._wallets[code].balance} for code in self.wallets}
+            'wallets': {
+                code: {'balance': self._wallets[code].balance}
+                for code in self.wallets
+            }
         }

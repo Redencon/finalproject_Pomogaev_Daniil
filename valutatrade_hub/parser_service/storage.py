@@ -2,9 +2,10 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any
-from .config import ParserConfig, RatesJson, RatePair
+from typing import Any, Dict
+
 from ..logging_config import get_logger
+from .config import ParserConfig, RatePair, RatesJson
 
 
 class RatesStorage:
@@ -28,7 +29,9 @@ class RatesStorage:
             with open(self.rates_path, 'w', encoding='utf-8') as f:
                 json.dump(formatted_data, f, indent=2, ensure_ascii=False)
             
-            self.logger.info(f"Successfully saved {len(formatted_data['pairs'])} rate pairs")
+            self.logger.info(
+                f"Successfully saved {len(formatted_data['pairs'])} rate pairs"
+            )
             
         except Exception as e:
             self.logger.error(f"Failed to save rates data: {e}")
@@ -38,13 +41,17 @@ class RatesStorage:
         """Load rates data from JSON file."""
         try:
             if not os.path.exists(self.rates_path):
-                self.logger.warning(f"Rates file {self.rates_path} does not exist, returning empty data")
+                self.logger.warning(
+                    f"Rates file {self.rates_path} does not exist, returning empty data"
+                )
                 return {"pairs": {}, "last_refresh": ""}
             
             with open(self.rates_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
             
-            self.logger.info(f"Loaded {len(data.get('pairs', {}))} rate pairs from {self.rates_path}")
+            self.logger.info(
+                f"Loaded {len(data.get('pairs', {}))} rate pairs from {self.rates_path}"
+            )
             return data
             
         except Exception as e:
